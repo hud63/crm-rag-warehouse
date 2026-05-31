@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Architecture Design & Evaluation (Hypothetical)</title>
+    
+    <!-- Premium Google Fonts & JetBrains Mono for Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Modern Variables & Reset --- */
+        :root {
+            --bg-color: #09090b;
+            --card-bg: #18181b;
+            --card-border: #27272a;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.15);
+            --accent: #10b981;
+            --danger: #ef4444;
+            --code-bg: #09090b;
+            --divider: #27272a;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 960px;
+            width: 100%;
+        }
+
+        /* --- Header Styling --- */
+        header {
+            margin-bottom: 3.5rem;
+            border-bottom: 1px solid var(--divider);
+            padding-bottom: 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #ffffff 40%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* --- Section Styling --- */
+        section {
+            margin-bottom: 4rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #ffffff;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.5rem;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #ffffff;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            font-size: 1rem;
+        }
+
+        /* --- Cards & Containers --- */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: #3f3f46;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.25);
+        }
+
+        /* --- Lists --- */
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        li strong {
+            color: #ffffff;
+        }
+
+        /* --- Tables --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        th {
+            background-color: #27272a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* --- Diagram & Image Embeds --- */
+        .diagram-container {
+            background-color: #121214;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            margin: 1.5rem 0 2.5rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .img-container {
+            margin: 2rem 0;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .img-container img {
+            width: 100%;
+            display: block;
+        }
+
+        /* --- Zoom Overlay UI --- */
+        .zoom-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            background-color: rgba(9, 9, 11, 0.85);
+            padding: 0.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .zoom-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            width: 2rem;
+            height: 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .zoom-btn:hover {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* --- Code Syntax --- */
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--card-border);
+            padding: 1.25rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1.25rem 0;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: #e4e4e7;
+        }
+
+        .inline-code {
+            font-family: var(--font-mono);
+            background-color: #27272a;
+            color: #ffffff;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        /* --- Badges & Highlights --- */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+
+        .badge-accepted {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-box {
+            background-color: rgba(59, 130, 246, 0.05);
+            border-left: 4px solid var(--primary);
+            padding: 1.25rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1.5rem 0;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+    </style>
+
+    <!-- Load Mermaid JS from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                background: '#121214',
+                primaryColor: '#3b82f6',
+                primaryTextColor: '#f4f4f5',
+                lineColor: '#52525b',
+                nodeBorder: '#27272a',
+                mainBkg: '#18181b'
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        
+        <header>
+            <h1>CRM Architecture Design &amp; Evaluation (Hypothetical)</h1>
+            <p class="subtitle">System specifications for a hypothetical custom CRM replacement utilizing AWS RDS PostgreSQL, Redis, and Gmail API integrations.</p>
+        </header>
+
+        <!-- Section 1: High-Level Architecture -->
+        <section>
+            <h2>1. High-Level Architecture</h2>
+            <p>Below is the visual system layout mapping the ingestion queues, staging databases, background worker topology, and vector index structures.</p>
+            <div class="diagram-container">
+                <div class="mermaid">
+                    graph TD
+                        Client["Client App / Forms / APIs"] -->|Webhooks| ELB["AWS Application Load Balancer"]
+                        ELB -->|HTTPS| WebApp["Web Application (ECS / Lambda)"]
+                        
+                        %% Ingestion Flow
+                        WebApp -->|1. Write Raw Payload| Redis["Redis (Amazon ElastiCache)"]
+                        Redis -->|2. Pull Job| Workers["Background Workers (ECS tasks)"]
+                        
+                        %% Database Interaction
+                        Workers -->|3. Write Ingestion Record| StagingDB[("Staging DB: core.import_records JSONB")]
+                        Workers -->|4. Reconcile / Dedup| CleanDB[("Core DB: core.customers & contacts")]
+                        Workers -->|5. Log Campaign Stats| AnalyticsDB[("Analytics DB: analytics.campaigns & stats")]
+                        
+                        %% Email Flow
+                        Workers -->|Create Draft / Send| GmailAPI["Gmail API (OAuth2)"]
+                        GmailAPI -->|Pub/Sub Event| WebApp
+                        
+                        %% Search Flow
+                        CleanDB -->|Search Query| WebApp
+                        VectorDB[("Vector DB: ai.document_embeddings pgvector")] ---|Semantic Search| WebApp
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Core Decisions & ADRs -->
+        <section>
+            <h2>2. Core Decisions & ADRs</h2>
+            
+            <div class="card">
+                <h3>ADR-001: Schema Topology — Single DB, Split-Schema, Staging-to-Clean (ELT) Pattern</h3>
+                <div style="margin: 0.5rem 0 1rem 0;">
+                    <span class="badge badge-accepted">Accepted</span>
+                </div>
+                <p><strong>Context:</strong> We need to process webhooks from multiple external systems (e.g., Stripe, Typeform, Calendly) with varying formats while maintaining a clean, highly structured CRM core for business logic and reporting.</p>
+                <p><strong>Decision:</strong></p>
+                <ol>
+                    <li>Use a <strong>single PostgreSQL database instance</strong> (RDS) to avoid distributed join complexity.</li>
+                    <li>Implement a <strong>four-schema separation</strong>:
+                        <ul>
+                            <li><code class="inline-code">meta</code>: Data types registry, ingestion metadata, validation fields.</li>
+                            <li><code class="inline-code">core</code>: Structured tables (<code class="inline-code">customers</code>, <code class="inline-code">contacts</code>, <code class="inline-code">deals</code>, <code class="inline-code">interactions</code>) alongside a staging table <code class="inline-code">core.import_records</code> containing a <code class="inline-code">JSONB</code> column (<code class="inline-code">raw_payload</code>).</li>
+                            <li><code class="inline-code">ai</code>: Vector tables for semantic notes, transcripts, and document search.</li>
+                            <li><code class="inline-code">analytics</code>: Time-series marketing statistics, campaign spend, and conversion results.</li>
+                        </ul>
+                    </li>
+                    <li>Accept webhooks, write the raw body immediately to <code class="inline-code">core.import_records</code> in a raw state, and process it asynchronously.</li>
+                </ol>
+                <p><strong>Alternatives Considered:</strong> One Master Table with Dynamic Columns (Rejected due to column bloat and migration lockups) and Multi-Database microservice DBs (Rejected due to distributed join overhead).</p>
+            </div>
+
+            <div class="card">
+                <h3>ADR-002: Queue and Worker Architecture — Redis + BullMQ</h3>
+                <div style="margin: 0.5rem 0 1rem 0;">
+                    <span class="badge badge-accepted">Accepted</span>
+                </div>
+                <p><strong>Context:</strong> Webhook processing, duplicate checking, email tracking, and AI embeddings require heavy processing that cannot block HTTP request threads.</p>
+                <p><strong>Decision:</strong> Use <strong>Redis</strong> (Amazon ElastiCache) as a fast job queue broker using <strong>BullMQ</strong> (Node.js) or Celery (Python), with containerized workers running on AWS ECS.</p>
+                <p><strong>Alternatives Considered:</strong> AWS SQS (Rejected because it lacks native job state tracking and interactive scheduler delays past 15 minutes) and Direct Database Queues (Rejected due to lock contention).</p>
+            </div>
+
+            <div class="card">
+                <h3>ADR-003: Unified Search Strategy — Postgres FTS + pg_trgm + pgvector</h3>
+                <div style="margin: 0.5rem 0 1rem 0;">
+                    <span class="badge badge-accepted">Accepted</span>
+                </div>
+                <p><strong>Context:</strong> CRM users need fast fuzzy search for contact names, emails, and notes, alongside semantic queries over long emails and call transcripts.</p>
+                <p><strong>Decision:</strong></p>
+                <ol>
+                    <li>Use PostgreSQL <strong>Full-Text Search (FTS)</strong> with <code class="inline-code">tsvector</code> and GIN indexing for keyword matches.</li>
+                    <li>Use the <code class="inline-code">pg_trgm</code> extension for fast substring/fuzzy typing correction.</li>
+                    <li>Use the <code class="inline-code">pgvector</code> extension (HNSW index) for semantic searches.</li>
+                </ol>
+                <p><strong>Alternatives Considered:</strong> Elasticsearch / OpenSearch (Rejected due to operational overhead, index sync lag, and high cluster cost).</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Detailed Component Workflows -->
+        <section>
+            <h2>3. Detailed Component Workflows</h2>
+            <h3>A. Webhook Ingestion & Reconciliation (Deduplication)</h3>
+            <p>When a form submission webhook hits the web app:</p>
+            <ol>
+                <li><strong>Ingest:</strong> The web app validates the webhook token, writes the raw payload to the Redis queue, and returns <code class="inline-code">200 OK</code> immediately (under 100ms).</li>
+                <li><strong>Staging Save:</strong> A worker picks up the job and inserts it into <code class="inline-code">core.import_records</code>:
+                    <pre><code>insert into core.import_records (import_id, data_type_id, external_id, raw_payload)
+values ($1, $2, $3, $4::jsonb);</code></pre>
+                </li>
+                <li><strong>Identity Resolution:</strong> The worker searches by exact match on normalized email, then phone number, then company domain name. If found, it updates blank fields only. If missing, it creates a new <code class="inline-code">customers</code> and <code class="inline-code">contacts</code> entry.</li>
+            </ol>
+        </section>
+
+        <!-- Section 4: Trade-Off Analysis -->
+        <section>
+            <h2>4. Trade-Off Analysis</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dimension</th>
+                        <th>Pragmatic Path (This Design)</th>
+                        <th>Enterprise Path (HubSpot/Salesforce Scale)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Database</strong></td>
+                        <td>RDS PostgreSQL (Split Schemas)</td>
+                        <td>Microservices + Sharded DBs + OpenSearch</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Operational Overhead</strong></td>
+                        <td>Low. Single DB instance, simple dockerized workers.</td>
+                        <td>High. Multi-cluster maintenance, sync pipelines.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Search Latency</strong></td>
+                        <td>Fast for &lt; 1M contacts; degrades under extreme load.</td>
+                        <td>Extremely fast, highly scalable.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ingestion Cost</strong></td>
+                        <td>Cheap (under $50/mo total for RDS + ElastiCache + ECS).</td>
+                        <td>Expensive (thousands/mo for multi-service infra).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Section 5: Queue Comparison -->
+        <section>
+            <h2>5. Queue Comparison: Redis (BullMQ) vs. AWS SQS</h2>
+            <p>While AWS SQS is a durable message queue, <strong>Redis + BullMQ</strong> provides a high-level job orchestration framework essential for interactive CRM processes.</p>
+            
+            <h3>Use Cases in the CRM</h3>
+            <ul>
+                <li><strong>Delayed Outbound Sequences (Task Delays):</strong> A lead fills out a contact form. We want to send an automated intro email immediately, and a follow-up email in 3 days. SQS cannot delay messages past 15 minutes. With BullMQ, we schedule with delay offsets. If they reply, we can cancel the delayed job immediately by key.</li>
+                <li><strong>API Rate-Limitation Protection:</strong> When syncing back to Stripe or Salesforce, BullMQ allows setting active rate limits directly on the queue configuration (e.g., max 100 calls/min) to prevent API key bans.</li>
+                <li><strong>Deduplication & Concurrency Locks:</strong> By naming jobs using unique IDs (e.g., <code class="inline-code">stripe_sync:cust_123</code>), BullMQ prevents multiple workers from processing duplicate events simultaneously and creating duplicate database rows.</li>
+            </ul>
+        </section>
+
+        <!-- Section 6: Dynamic Schemas & Payload Reconciliation -->
+        <section>
+            <h2>6. Dynamic Schemas & Payload Reconciliation</h2>
+            <p>When a new form webhook is introduced (e.g., changing headers or introducing new data types), the CRM must ingestion-protect the database while preserving all information.</p>
+            
+            <div class="diagram-container">
+                <div class="mermaid">
+                    flowchart TD
+                        Webhook["Incoming Webhook"] -->|Ingest Raw JSON| RawTable["core.import_records raw_payload JSONB"]
+                        
+                        RawTable -->|Worker Evaluates| LookupMeta{"Registry Match? meta.field_definitions"}
+                        
+                        LookupMeta -->|Yes| InsertClean["Write to core.customers / contacts typed columns"]
+                        LookupMeta -->|No| StoreStaging["Retain in raw_payload JSONB"]
+                        
+                        StoreStaging -->|CLI / Agent Review| Promote["Promote to schema: ALTER TABLE"]
+                </div>
+            </div>
+
+            <h3>Lifespan & Notifications of Unmapped Fields</h3>
+            <ul>
+                <li><strong>Lifespan:</strong> Unmapped fields inside <code class="inline-code">raw_payload</code> (JSONB) remain in the staging index <strong>indefinitely</strong>. They do not expire or automatically clean up, ensuring historical payloads are preserved.</li>
+                <li><strong>Notification Loop:</strong>
+                    <ol>
+                        <li>The worker compares payload keys against the registered schema in <code class="inline-code">meta.field_definitions</code>.</li>
+                        <li>If new keys are found (e.g., <code class="inline-code">card_brand</code> in a Stripe webhook), the worker creates an alert entry.</li>
+                        <li>The system alerts the operator via Slack webhook or appends the alert to a CLI notification queue.</li>
+                        <li>The operator reviews unmapped fields via CLI and executes <code class="inline-code">ALTER TABLE</code> to promote them to formal tables if desired.</li>
+                    </ol>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 7: Email Integration & Lifecycle -->
+        <section>
+            <h2>7. Email Integration & Lifecycle (Gmail API Hybrid Flow)</h2>
+            <p>In this CRM setup, email runs through a <strong>Gmail API Hybrid Flow</strong> with OAuth2 authentication. Instead of manual terminal-only sending or direct raw inbox alerts, automated campaigns transition seamlessly to manual review via the native Gmail app, assisted by LLM drafts.</p>
+
+            <h3>A. Manual Gmail Send Sync (Outbound Logging)</h3>
+            <p>You compose and send emails directly in the official Gmail web client or mobile application. Gmail Webhooks are configured via <strong>Google Cloud Pub/Sub</strong> to send push notifications when your inbox state changes. Your Web Application catches the Pub/Sub event, calls the Gmail API to fetch the newly sent message headers, and logs the sent email details in <code class="inline-code">core.interactions</code> as <code class="inline-code">email_sent</code>.</p>
+
+            <h3>B. Inbound Reply Matching & LLM Drafting Workflow</h3>
+            <p>When a client replies to an automated campaign or sales sequence, the system runs an automated drafting agent to save you time:</p>
+            
+            <div class="diagram-container">
+                <div class="mermaid">
+                    sequenceDiagram
+                        participant Prospect
+                        participant Gmail as Gmail Webhook / PubSub
+                        participant Worker as Background Worker
+                        participant DB as PostgreSQL (RDS)
+                        participant LLM as Ingestion LLM Agent
+                        
+                        Prospect->>Gmail: Replies to email thread
+                        Gmail->>Worker: Webhook triggers ingestion
+                        Worker->>DB: Log reply in core.interactions
+                        Worker->>DB: Update deal stage to 'responded'
+                        Worker->>LLM: Pass full conversation history
+                        LLM-->>Worker: Generate suggested reply text
+                        Worker->>Gmail: POST /gmail/v1/users/me/drafts (Create Draft)
+                </div>
+            </div>
+
+            <ol>
+                <li><strong>Ingestion & Link:</strong> The incoming reply triggers the Pub/Sub webhook. The worker downloads the email, writes it to <code class="inline-code">core.interactions</code> (<code class="inline-code">email_received</code>), and updates the deal stage to <code class="inline-code">responded</code>.</li>
+                <li><strong>Context Assembly:</strong> The worker queries the database for the active thread history.</li>
+                <li><strong>LLM Reply Composition:</strong> The LLM reads the thread, drafts a context-aware personal reply, and returns it to the worker.</li>
+                <li><strong>Gmail Draft Insertion:</strong> The worker calls the Gmail API <code class="inline-code">POST /users/me/drafts</code>, passing the matching <code class="inline-code">threadId</code> to lock the draft directly inside the conversation thread. The draft contains the suggested response at the top, followed by the quoted reply trail.</li>
+                <li><strong>Review:</strong> You open Gmail, go to **Drafts**, view the suggested reply inside the correct thread, edit/approve, and click **Send**.</li>
+            </ol>
+        </section>
+
+        <!-- Section 8: Notes & History Management -->
+        <section>
+            <h2>8. Notes & History Management (Append-Only Model)</h2>
+            <p>In traditional CRMs, notes must never overwrite existing entries. The core design system achieves this through an **append-only schema**.</p>
+            <div class="card">
+                <h3>Database Model</h3>
+                <p>Notes are stored as unique records in the <code class="inline-code">core.interactions</code> table, referencing the customer. They are never updated; new notes are simply appended.</p>
+                <pre><code>-- Schema representation (core.interactions)
+CREATE TABLE core.interactions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  customer_id uuid REFERENCES core.customers(id),
+  interaction_type text, -- 'note', 'email', 'call_transcript'
+  summary text,          -- The actual note content
+  occurred_at timestamptz DEFAULT now()
+);</code></pre>
+            </div>
+        </section>
+
+        <!-- Section 9: Workflow Automation Engine -->
+        <section>
+            <h2>9. Workflow Automation Engine: n8n vs. AWS Native</h2>
+            <p>Adding new automation workflows (e.g., sending Slack alerts, updating Stripe status) can be handled via low-code orchestration (n8n) or code-driven serverless loops (AWS).</p>
+            
+            <div class="diagram-container">
+                <div class="mermaid">
+                    graph LR
+                        subgraph PostgreSQL
+                            CDC["logical replication / triggers"]
+                        end
+
+                        subgraph Option A: Low-Code Workflow n8n
+                            CDC -->|Postgres Node Poll| n8nTrigger["n8n Workflow"]
+                            n8nTrigger -->|HTTP / SDK| Slack["Slack Notification"]
+                            n8nTrigger -->|GraphQL| Stripe["Update Stripe"]
+                        end
+
+                        subgraph Option B: Code-Driven Workflow AWS Native
+                            CDC -->|Lambda Event Source| Lambda["AWS Lambda"]
+                            Lambda -->|AWS SDK| EventBridge["Amazon EventBridge"]
+                            EventBridge -->|Rule Target| ECS["ECS Task / Worker"]
+                            ECS -->|API call| ExternalAPI["External Services"]
+                        end
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 10: AWS Native Event Routing -->
+        <section>
+            <h2>10. AWS Native Event Routing: EventBridge vs. ALB</h2>
+            <p>When building code-driven workflows in AWS (Option B), it is critical to distinguish between external request handling and internal event orchestration.</p>
+            
+            <div class="img-container">
+                <!-- Embedded generated SVG/PNG architecture diagram -->
+                <img src="crm_aws_architecture.png" alt="AWS EventBridge CRM Architecture">
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">Separation of Concerns</div>
+                <p><strong>Application Load Balancer (ALB):</strong> Handles public HTTPS traffic (e.g., webhook payloads from Stripe, client UI requests, or CLI execution). It acts as the synchronous "front door" and must return a fast response to the sender.</p>
+                <p><strong>Amazon EventBridge:</strong> Handles internal asynchronous routing. Once the web app saves the incoming webhook, it publishes a structured event to EventBridge. EventBridge then evaluates routing rules and triggers target services (e.g., starting an ECS task or invoking a Lambda function) in the background without holding up the external client.</p>
+            </div>
+        </section>
+
+        <!-- Section 11: Marketing Data & Analytics Integration -->
+        <section>
+            <h2>11. Marketing Data &amp; Analytics Integration</h2>
+            <p>To evaluate campaign results, ad spend, and conversion performance (what worked and what did not) without polluting the core transactional CRM tables, the database includes a dedicated <code>analytics</code> schema. This allows direct SQL joins between outbound campaigns and CRM deals in a single database footprint.</p>
+            
+            <div class="card">
+                <h3>Analytics Schema Definition</h3>
+                <p>The schema separates static campaign metadata from dynamic, daily time-series statistics.</p>
+                <pre><code>CREATE SCHEMA analytics;
+
+-- Track campaign configurations
+CREATE TABLE analytics.campaigns (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  platform text, -- 'cold_email', 'google_ads', 'linkedin'
+  budget numeric,
+  started_at timestamptz,
+  created_at timestamptz DEFAULT now()
+);
+
+-- Track daily performance logs
+CREATE TABLE analytics.campaign_stats (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  campaign_id uuid REFERENCES analytics.campaigns(id) ON DELETE CASCADE,
+  log_date date NOT NULL,
+  spend numeric DEFAULT 0,
+  clicks integer DEFAULT 0,
+  impressions integer DEFAULT 0,
+  conversions integer DEFAULT 0
+);
+
+-- Reference campaign in Core customer records
+ALTER TABLE core.customers ADD COLUMN campaign_id uuid REFERENCES analytics.campaigns(id);</code></pre>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">Relational Query Example (Campaign ROI / ROAS)</div>
+                <p>Because these tables exist within the same PostgreSQL instance, calculating the Return on Ad Spend (ROAS) is a simple, high-performance database join:</p>
+                <pre><code>SELECT 
+    c.name AS campaign_name,
+    SUM(d.value) AS total_deal_value,
+    (SELECT SUM(spend) FROM analytics.campaign_stats WHERE campaign_id = c.id) AS total_spend
+FROM analytics.campaigns c
+LEFT JOIN core.customers cust ON cust.campaign_id = c.id
+LEFT JOIN core.deals d ON d.customer_id = cust.id
+GROUP BY c.id, c.name;</code></pre>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Pan/Zoom Script for SVGs and Images -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check periodically for rendered Mermaid SVGs
+            const checkInterval = setInterval(() => {
+                const svgs = document.querySelectorAll('.diagram-container svg');
+                const img = document.querySelector('.img-container img');
+                
+                // We have 4 diagrams (3 SVGs from mermaid + 1 static image container)
+                if (svgs.length >= 3 && img) {
+                    clearInterval(checkInterval);
+                    setupDiagramPanZoom();
+                }
+            }, 100);
+        });
+
+        function setupDiagramPanZoom() {
+            // Apply zoom/pan wrapper to diagram-containers
+            const containers = document.querySelectorAll('.diagram-container');
+            containers.forEach((container) => {
+                const svg = container.querySelector('svg');
+                if (!svg) return;
+                setupZoomLogic(container, svg);
+            });
+
+            // Apply zoom/pan wrapper to the static image container
+            const imgContainer = document.querySelector('.img-container');
+            const img = imgContainer.querySelector('img');
+            if (imgContainer && img) {
+                setupZoomLogic(imgContainer, img);
+            }
+        }
+
+        function setupZoomLogic(viewport, target) {
+            target.style.width = '100%';
+            target.style.height = 'auto';
+            target.style.transformOrigin = 'center center';
+            target.style.transition = 'transform 0.1s ease-out';
+            
+            let scale = 1;
+            let pointX = 0;
+            let pointY = 0;
+            let start = { x: 0, y: 0 };
+            let isDragging = false;
+
+            // Create Control UI Overlay
+            const controls = document.createElement('div');
+            controls.className = 'zoom-controls';
+            controls.innerHTML = `
+                <button class="zoom-btn" title="Zoom In">+</button>
+                <button class="zoom-btn" title="Zoom Out">-</button>
+                <button class="zoom-btn" title="Reset">↺</button>
+            `;
+            viewport.appendChild(controls);
+
+            const updateTransform = () => {
+                target.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+            };
+
+            // Button Action Listeners
+            const buttons = controls.querySelectorAll('.zoom-btn');
+            buttons[0].addEventListener('click', (e) => {
+                e.stopPropagation();
+                scale = Math.min(scale + 0.15, 3);
+                updateTransform();
+            });
+            buttons[1].addEventListener('click', (e) => {
+                e.stopPropagation();
+                scale = Math.max(scale - 0.15, 0.5);
+                updateTransform();
+            });
+            buttons[2].addEventListener('click', (e) => {
+                e.stopPropagation();
+                scale = 1;
+                pointX = 0;
+                pointY = 0;
+                updateTransform();
+            });
+
+            // Pan Drag Actions
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('zoom-btn')) return;
+                isDragging = true;
+                viewport.style.cursor = 'grabbing';
+                start = { x: e.clientX - pointX, y: e.clientY - pointY };
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                viewport.style.cursor = 'grab';
+            });
+
+            viewport.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                pointX = e.clientX - start.x;
+                pointY = e.clientY - start.y;
+                updateTransform();
+            });
+
+            // Mouse Scroll Wheel Zoom
+            viewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = -e.deltaY;
+                if (delta > 0) {
+                    scale = Math.min(scale + 0.08, 3);
+                } else {
+                    scale = Math.max(scale - 0.08, 0.5);
+                }
+                updateTransform();
+            }, { passive: false });
+
+            viewport.style.cursor = 'grab';
+        }
+    </script>
+</body>
+</html>

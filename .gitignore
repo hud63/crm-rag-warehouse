@@ -1,0 +1,17 @@
+# Secrets — never commit
+supabase_credentials_local.md
+*_credentials_local.md
+*.env
+.env
+.env.*
+*secret*.json
+
+# Local data exports
+hubspot_export/
+*.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
